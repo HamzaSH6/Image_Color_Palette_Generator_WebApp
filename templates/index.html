@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Image Colour Palette Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gray-50 flex items-center justify-center px-4 p-8">
+<div class="w-full max-w-md bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
+    <h1 class="text-2xl font-semibold text-gray-900 mb-2">Upload Image</h1>
+    <p class="text-sm text-gray-500 mb-6">Choose an image to generate top 10 colors in it.</p>
+
+    <!-- Image Upload Form -->
+    <form action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
+        <div>
+            <label for="image" class="block text-sm font-medium text-gray-700 mb-2">
+                Select Image
+            </label>
+            <input type="file" name="image" id="image" accept="image/*" required
+                   class="block w-full text-sm text-gray-600 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-medium file:bg-black file:text-white hover:file:opacity-90 border border-gray-300 rounded-xl bg-gray-50 focus:outline-none focus:ring-2 focus:ring-black/10"
+                   oninvalid="this.setCustomValidity('Uploading an Image is Required')"
+                   oninput="this.setCustomValidity('')"/>
+        </div>
+        <button type="submit"
+                class="w-full bg-black text-white py-3 rounded-xl text-sm font-medium hover:opacity-90 transition">
+            Upload
+        </button>
+    </form>
+
+
+    {% if top_colors %}
+    <!-- Table -->
+    <div class="whitespace-nowrap text-center mt-10">
+        <!-- Header -->
+        <h2 class="text-xl font-bold text-gray-900 mb-2">Top 10 Colors</h2>
+        <table class="w-full text-sm text-center">
+
+            <thead class="bg-gray-50 text-gray-600 uppercase text-xs tracking-wider">
+            <tr>
+                <th class="px-6 py-4">Color Code</th>
+                <th class="px-6 py-4">Appeared</th>
+                <th class="px-6 py-4">% of Appearance</th>
+            </tr>
+            </thead>
+
+            <tbody class="divide-y divide-gray-100">
+
+            {% for c, a, p in zip(top_colors, appearance, percentage) %}
+            <tr class="hover:bg-gray-50 transition">
+                <td class="px-6 py-4 font-medium text-gray-900 flex">
+                    <div class="bg-[{{c}}] h-5 w-5 mr-2"></div>
+                    <a onclick="copyText(this, '{{ c }}')" class="text-blue-500 hover:underline text-sm cursor-pointer">{{
+                        c }}</a>
+                </td>
+                <td class="px-6 py-4 text-gray-500">{{ a }}</td>
+                <td class="px-6 py-4 text-gray-500">{{ p }} %</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Success/Error Flash Message -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div id="flash-wrapper" class="fixed bottom-4 right-4 space-y-2">
+    {% for category, message in messages %}
+    <div class="bg-white border {% if category=='success' %}border-green-200{% else %}border-red-200{% endif %} rounded-lg shadow-lg p-4 flex items-center space-x-3">
+        <div class="w-2 h-2 {% if category=='success' %}bg-green-500{% else %}bg-red-500{% endif %} rounded-full"></div>
+        <span class="text-sm {% if category=='success' %}text-gray-700{% else %}text-red-700{% endif %}">{{ message }}</span>
+    </div>
+    {% endfor %}
+</div>
+<script>
+    setTimeout(() => {
+      const w = document.getElementById('flash-wrapper');
+      if (w) w.remove();
+    }, 3000);
+</script>
+{% endif %}
+{% endwith %}
+
+<!--Copy Color Code JS-->
+<script>
+    function copyText(el, text) {
+      navigator.clipboard.writeText(text);
+
+      const original = el.innerText;
+      el.innerText = "Copied!";
+
+      setTimeout(() => {
+        el.innerText = original;
+      }, 1200);
+    }
+</script>
+</body>
+</html>
