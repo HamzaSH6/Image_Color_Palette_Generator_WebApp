@@ -6,7 +6,7 @@
 ![Pillow](https://img.shields.io/badge/Pillow-Image%20Processing-orange)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-UI-06B6D4)
 
-An **Image Colour Palette Generator web application** that lets users upload an image and automatically extract its **top 10 dominant
+An **Image Colour Palette Generator Web Application** that lets users upload an image and automatically extract its **top 10 dominant
 colours**.
 
 ---
